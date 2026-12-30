@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { fetchDetails, workUrl } from '../../api/openLibrary';
+import { fetchDetails } from '../../api/openLibrary';
 import { useBookDetails } from '../../api/useBookDetails';
 import { AmbientBackground } from '../../components/AmbientBackground';
 import { BookCover } from '../../components/BookCover';
@@ -44,7 +44,7 @@ function buildComments(book: Book, details: BookDetails | null, ratings: Rating[
 }
 
 export default function SwipeScreen() {
-  const { deck, swipeLeft, swipeRight, ratings, resetSwipes, loading, error, retry, user } = useAppStore();
+  const { deck, swipeLeft, swipeRight, markFinished, ratings, resetSwipes, loading, error, retry, user } = useAppStore();
   const { width: W, height: H } = useWindowDimensions();
   const [mode, setMode] = useState<'book' | 'comments'>('book');
   const cardRef = useRef<SwipeCardHandle>(null);
@@ -178,8 +178,8 @@ export default function SwipeScreen() {
                 ref={cardRef}
                 book={book}
                 theme={t}
-                blurb={details?.blurb}
-                blurbLoading={detailsLoading}
+                summary={details?.summary}
+                summaryLoading={detailsLoading}
                 width={cardW}
                 height={cardH}
                 screenWidth={W}
@@ -227,9 +227,8 @@ export default function SwipeScreen() {
               </Glass>
             </Pressable>
           </View>
-          <Pressable style={styles.readBtn} onPress={() => Linking.openURL(workUrl(book.id))}>
-            <Text style={styles.readText}>Read</Text>
-            <Text style={styles.readArrow}>↗</Text>
+          <Pressable style={styles.readBtn} onPress={() => markFinished(book.id)}>
+            <Text style={styles.readText}>Already read</Text>
           </Pressable>
         </View>
         {mode === 'book' && <Text style={styles.hint}>tap to flip · ↑ comments · ↓ statistics</Text>}
@@ -300,11 +299,11 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: APP_COLORS.text,
     borderRadius: 28,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     height: 56,
+    justifyContent: 'center',
   },
   readText: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  readArrow: { color: 'rgba(255,255,255,0.7)', fontSize: 15 },
   backdrop: { backgroundColor: '#1D1D1F' },
   stats: {
     position: 'absolute',

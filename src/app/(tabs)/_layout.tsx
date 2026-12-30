@@ -28,7 +28,6 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Discover',
-          tabBarIcon: ({ focused }) => <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.4 }}>✨</Text>,
         }}
       />
       <Tabs.Screen

@@ -22,6 +22,7 @@ export default function Register() {
   const { register } = useAppStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -62,15 +63,25 @@ export default function Register() {
                 />
               </Field>
               <Field label="Password">
-                <TextInput
-                  style={styles.input}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  autoComplete="new-password"
-                  placeholder="At least 6 characters"
-                  placeholderTextColor={APP_COLORS.faint}
-                />
+                <View style={styles.passwordRow}>
+                  <TextInput
+                    style={[styles.input, styles.passwordInput]}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry={!showPassword}
+                    autoComplete="new-password"
+                    placeholder="At least 6 characters"
+                    placeholderTextColor={APP_COLORS.faint}
+                  />
+                  <Pressable
+                    onPress={() => setShowPassword((visible) => !visible)}
+                    accessibilityRole="button"
+                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                    style={styles.passwordToggle}
+                  >
+                    <Text style={styles.passwordToggleText}>{showPassword ? 'Hide' : 'Show'}</Text>
+                  </Pressable>
+                </View>
               </Field>
               <Field label="Nickname">
                 <View style={styles.nickRow}>
@@ -140,6 +151,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: APP_COLORS.text,
   },
+  passwordRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  passwordInput: { flex: 1 },
+  passwordToggle: { paddingHorizontal: 8, paddingVertical: 10 },
+  passwordToggleText: { color: APP_COLORS.primary, fontWeight: '700' },
   nickRow: { flexDirection: 'row', gap: 8 },
   dice: {
     width: 50,

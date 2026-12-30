@@ -19,9 +19,9 @@ export type SwipeCardHandle = { swipe: (dir: 'left' | 'right') => void };
 type Props = {
   book: Book;
   theme: GenreTheme;
-  /** Back-cover text from Open Library */
-  blurb?: string;
-  blurbLoading?: boolean;
+  /** Three-sentence summary from Open Library */
+  summary?: string;
+  summaryLoading?: boolean;
   width: number;
   height: number;
   screenWidth: number;
@@ -37,7 +37,7 @@ const AXIS_X = 1;
 const AXIS_Y = 2;
 
 export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
-  { book, theme, blurb, blurbLoading, width, height, screenWidth, statsY, maxStats, onSwiped, onSwipeUp },
+  { book, theme, summary, summaryLoading, width, height, screenWidth, statsY, maxStats, onSwiped, onSwipeUp },
   ref,
 ) {
   const tx = useSharedValue(0);
@@ -130,6 +130,9 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
 
   const likeStyle = useAnimatedStyle(() => ({ opacity: interpolate(tx.value, [20, 120], [0, 1], 'clamp') }));
   const nopeStyle = useAnimatedStyle(() => ({ opacity: interpolate(tx.value, [-120, -20], [1, 0], 'clamp') }));
+  const summarySentences = summary
+    ? (summary.match(/[^.!?]+[.!?]+["'’”)\]]*/g) ?? [summary]).map((sentence) => sentence.trim()).filter(Boolean)
+    : [];
 
   return (
     <GestureDetector gesture={gesture}>
@@ -138,24 +141,25 @@ export const SwipeCard = forwardRef<SwipeCardHandle, Props>(function SwipeCard(
           <BookCover book={book} width={width} height={height} />
         </Animated.View>
         <Animated.View style={[styles.face, styles.back, backStyle]}>
-          <Text style={[styles.backLabel, { color: theme.accent }]}>Blurb</Text>
+          <Text style={[styles.backLabel, { color: theme.accent }]}>In Three Sentences</Text>
           <Text style={[styles.backTitle, { fontFamily: theme.font }]} numberOfLines={2}>
             {book.title}
           </Text>
           <View style={{ flex: 1 }}>
-            {blurb ? (
-              <Text
-                style={[styles.blurb, { fontFamily: theme.font }]}
-                numberOfLines={Math.max(4, Math.floor((height - 110) / 19))}
-              >
-                {blurb.replace(/\n\s*\n/g, '\n')}
-              </Text>
-            ) : blurbLoading ? (
+            {summarySentences.length ? (
+              <View style={styles.summaryList}>
+                {summarySentences.slice(0, 3).map((sentence, index) => (
+                  <View key={`${index}-${sentence}`} style={styles.summaryItem}>
+                    <Text style={[styles.bullet, { color: theme.accent }]}>•</Text>
+                    <Text style={[styles.blurb, styles.summaryText, { fontFamily: theme.font }]}>{sentence}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : summaryLoading ? (
               <ActivityIndicator color={theme.accent} style={{ marginTop: 20 }} />
             ) : (
               <Text style={[styles.blurb, { color: APP_COLORS.muted }]}>
-                Open Library has no blurb for this book yet.
-                {book.firstSentence ? `\n\nIt begins: “${book.firstSentence}”` : ''}
+                Open Library has no summary for this book yet.
               </Text>
             )}
           </View>
@@ -189,6 +193,10 @@ const styles = StyleSheet.create({
   backLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1.2 },
   backTitle: { fontSize: 17, fontWeight: '700', color: APP_COLORS.text, marginTop: 2, marginBottom: 8 },
   blurb: { color: APP_COLORS.text, fontSize: 13, lineHeight: 19 },
+  summaryList: { gap: 8 },
+  summaryItem: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  bullet: { fontSize: 15, lineHeight: 19, fontWeight: '800' },
+  summaryText: { flex: 1 },
   backHint: { color: APP_COLORS.faint, fontSize: 11, textAlign: 'center', marginTop: 6 },
   stamp: {
     position: 'absolute',
