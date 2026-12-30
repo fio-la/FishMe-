@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # BookSwipe 📚🐟
 
 A "Tinder for books" app for **iOS and Android**, built with **Expo (React Native) + TypeScript**.
@@ -127,3 +128,7 @@ This is a working prototype. Books come from Open Library, but **user data (acco
 3. **LLM summaries**: right now the summary is the first 3 sentences of the Open Library description, which is sometimes an excerpt rather than a summary. Generate a real 3-sentence summary **on your server** once per book and store it. Don't call the LLM from the app, because your API key would be visible to anyone.
 4. **Open Library etiquette**: put your contact email into `USER_AGENT` in `src/api/openLibrary.ts`, and for many users cache the book data on your own server instead of asking Open Library from every phone.
 5. **Android blur**: on Android the glass panels use a translucent white instead of a real blur (real blur needs extra setup with `BlurTargetView` from `expo-blur` and costs performance).
+=======
+# FishMe-
+Cast your line, catch your next read
+>>>>>>> b78756f80e6c18b07b64b5d8329df349d8bc23ce
